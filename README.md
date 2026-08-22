@@ -1,11 +1,11 @@
 # Exam AI Generator — TOEFL, IELTS, TOEIC
 
-Webapp yang otomatis generate soal latihan **TOEFL, IELTS, dan TOEIC** menggunakan AI (Groq API), lengkap dengan:
+Webapp gaya **e-course/aplikasi belajar** untuk latihan **TOEFL, IELTS, dan TOEIC** menggunakan AI (Groq API), dioptimalkan untuk dipakai sendiri lewat HP. Lengkap dengan:
 
-- **Reading** — soal biasa (bacaan + pilihan ganda)
-- **Listening** — soal dibacakan otomatis via **Text-to-Speech multi-speaker** (tiap orang dalam percakapan dapat suara berbeda, ada indikator "sedang bicara: ...")
-- **Speaking** — kamu merekam jawaban lewat mic, otomatis ditranskrip via **Speech-to-Text**, lalu dinilai AI
-- **Riwayat & Progress** — tiap sesi latihan (Reading/Listening/Speaking) otomatis tercatat per exam, lengkap dengan grafik perkembangan skor dan indikator naik/turun
+- **Dashboard** — level & XP, streak harian, statistik cepat, aktivitas terbaru, achievement/badge
+- **Menu Latihan** — pilih exam, lalu Reading (soal biasa), Listening (multi-speaker TTS), Speaking (STT + feedback AI)
+- **Menu Progress** — grafik perkembangan skor per exam dari waktu ke waktu, dengan filter per exam
+- **Bottom navigation** ala aplikasi mobile: Beranda / Latihan / Progress
 
 Dibangun dengan **Next.js 16** (App Router) + **Tailwind CSS**, siap deploy ke **Vercel**.
 
@@ -68,24 +68,28 @@ Setiap kali kamu push ke branch `main`, Vercel otomatis build & deploy ulang.
 
 ```
 app/
-  page.tsx                    → landing page, pilih exam
-  layout.tsx                  → root layout
-  exam/[exam]/page.tsx        → validasi tipe exam (toefl/ielts/toeic)
-  exam/[exam]/ExamPractice.tsx→ UI utama: tab section, generate soal
-  api/generate/route.ts       → generate soal (LLM Groq)
-  api/tts/route.ts            → text-to-speech (Groq PlayAI TTS)
-  api/stt/route.ts            → speech-to-text (Groq Whisper)
-  api/feedback/route.ts       → penilaian jawaban speaking (LLM Groq)
+  page.tsx                     → Dashboard: level/XP, streak, stats, aktivitas terbaru, badge
+  layout.tsx                   → root layout, render BottomNav global
+  latihan/page.tsx             → menu pilih exam (TOEFL/IELTS/TOEIC)
+  progress/page.tsx            → progress gabungan lintas exam, dengan tab per exam
+  exam/[exam]/page.tsx         → validasi tipe exam (toefl/ielts/toeic)
+  exam/[exam]/ExamPractice.tsx → UI latihan: tab section (reading/listening/speaking)
+  api/generate/route.ts        → generate soal (LLM Groq)
+  api/tts/route.ts             → text-to-speech per giliran bicara (Groq Orpheus TTS)
+  api/stt/route.ts             → speech-to-text (Groq Whisper)
+  api/feedback/route.ts        → penilaian jawaban speaking (LLM Groq)
 components/
-  McqQuestions.tsx             → render soal pilihan ganda + skor
-  DialoguePlayer.tsx           → putar percakapan listening, 1 suara TTS berbeda per speaker
-  AudioRecorder.tsx            → rekam mic → kirim ke STT
-  SpeakingSession.tsx          → alur speaking lengkap + feedback AI
-  SessionHistory.tsx           → tab "Riwayat & Progress": grafik & daftar sesi per exam
+  BottomNav.tsx                 → navigasi bawah ala mobile app (Beranda/Latihan/Progress)
+  McqQuestions.tsx               → render soal pilihan ganda + skor
+  DialoguePlayer.tsx             → putar percakapan listening, 1 suara TTS berbeda per speaker
+  AudioRecorder.tsx              → rekam mic → kirim ke STT
+  SpeakingSession.tsx            → alur speaking lengkap + feedback AI
+  SessionHistory.tsx             → grafik & daftar riwayat sesi (dipakai di halaman Progress)
 lib/
-  examConfig.ts                → konfigurasi exam, section, model Groq
-  groqClient.ts                → inisialisasi Groq SDK client
-  history.ts                   → simpan/ambil riwayat sesi di localStorage browser
+  examConfig.ts                  → konfigurasi exam, section, model Groq
+  groqClient.ts                  → inisialisasi Groq SDK client
+  history.ts                     → simpan/ambil riwayat sesi di localStorage browser
+  gamification.ts                → hitung streak, XP/level, dan achievement/badge
 ```
 
 ## Model Groq yang dipakai

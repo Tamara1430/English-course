@@ -30,6 +30,17 @@ export function getHistory(exam: ExamType): HistoryRecord[] {
   }
 }
 
+export interface MergedHistoryRecord extends HistoryRecord {
+  exam: ExamType;
+}
+
+const ALL_EXAMS: ExamType[] = ["toefl", "ielts", "toeic"];
+
+/** Combined history across TOEFL, IELTS, and TOEIC — used by the dashboard & progress page. */
+export function getAllHistory(): MergedHistoryRecord[] {
+  return ALL_EXAMS.flatMap((exam) => getHistory(exam).map((r) => ({ ...r, exam })));
+}
+
 export function addHistoryRecord(
   exam: ExamType,
   record: Omit<HistoryRecord, "id" | "timestamp">
