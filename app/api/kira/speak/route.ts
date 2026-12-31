@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/serverAuth";
 
 export const runtime = "nodejs";
 
-// Multilingual neural voice: reads Indonesian and English naturally in one go.
+// Multilingual female neural voice: reads Indonesian and English naturally in one go.
 const KIRA_VOICE = "en-US-AvaMultilingualNeural";
 
 export async function POST(req: NextRequest) {

@@ -92,10 +92,15 @@ export default function VideoCall({
         const u = new SpeechSynthesisUtterance(text);
         const indo = /\b(aku|kamu|yang|dan|untuk|ini|itu|nggak|yuk|banget|kok)\b/i.test(text);
         u.lang = indo ? "id-ID" : "en-US";
-        const voice = synth
-          .getVoices()
-          .find((v) => v.lang.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()) && /female|woman|gadis|ava|zira|samantha/i.test(v.name));
+        const FEMALE = /gadis|female|wanita|perempuan|ava|aria|jenny|zira|samantha|susan|hazel|karen|victoria|fiona|moira|tessa|google bahasa indonesia|google us english/i;
+        const MALE = /\bmale\b|ardi|andika|david|mark|guy|daniel|george|james|richard|alex|fred|rishi|thomas/i;
+        const pool = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()));
+        const voice =
+          pool.find((v) => FEMALE.test(v.name) && !MALE.test(v.name)) ??
+          pool.find((v) => !MALE.test(v.name));
         if (voice) u.voice = voice;
+        // Slightly higher pitch keeps even a generic voice sounding feminine.
+        u.pitch = 1.2;
         const done = () => {
           fakeSpeechRef.current = false;
           endSpeechRef.current = null;
@@ -317,6 +322,7 @@ export default function VideoCall({
     playRef.current = { audio, analyser };
 
     const prevOverflow = document.body.style.overflow;
+    window.speechSynthesis?.getVoices(); // warm up the voice list
     document.body.style.overflow = "hidden";
 
     // Drive Kira's 3D motion from whichever side is currently talking.
