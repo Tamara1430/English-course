@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import type { MascotMood } from "./MascotCanvas";
+import type { MascotMood, TalkState } from "./MascotCanvas";
 import { LogoMark } from "@/components/Logo";
 
 const MascotCanvas = dynamic(() => import("./MascotCanvas"), { ssr: false });
@@ -10,13 +10,15 @@ const MascotCanvas = dynamic(() => import("./MascotCanvas"), { ssr: false });
 type Props = {
   mood?: MascotMood;
   pulse?: number;
-  framing?: "full" | "bust";
+  framing?: "full" | "bust" | "call";
   followPointer?: boolean;
   maxFps?: number;
+  levelRef?: { current: number };
+  talkRef?: { current: TalkState };
   className?: string;
 };
 
-export type { MascotMood };
+export type { MascotMood, TalkState };
 
 /** Lazy 3D mascot with a soft placeholder while loading and a 2D fallback. */
 export default function Mascot3D({ className = "", ...props }: Props) {

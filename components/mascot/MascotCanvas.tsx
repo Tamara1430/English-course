@@ -5,13 +5,17 @@ import * as THREE from "three";
 import { loadMascotTemplate } from "./loadMascot";
 
 export type MascotMood = "idle" | "wave" | "cheer" | "nod" | "think";
+export type TalkState = "off" | "listening" | "thinking" | "speaking";
 
 type Props = {
   mood?: MascotMood;
   /** Bump this to replay the current mood animation. */
   pulse?: number;
-  /** "full" shows the whole body, "bust" frames head and shoulders. */
-  framing?: "full" | "bust";
+  /** "full" shows the whole body, "bust" frames head and shoulders, "call" is a close videocall framing. */
+  framing?: "full" | "bust" | "call";
+  /** Live voice level 0..1 and conversation state, updated every frame by a parent. */
+  levelRef?: { current: number };
+  talkRef?: { current: TalkState };
   /** Follow the pointer with the head/body. */
   followPointer?: boolean;
   /** Frame cap; small docked mascots don't need 60fps. */
@@ -52,6 +56,8 @@ export default function MascotCanvas({
   mood = "idle",
   pulse = 0,
   framing = "full",
+  levelRef,
+  talkRef,
   followPointer = true,
   maxFps = 60,
   className = "",
@@ -103,6 +109,9 @@ export default function MascotCanvas({
     if (framing === "bust") {
       camera.position.set(0, 0.8, 1.35);
       target.set(0, 0.74, 0);
+    } else if (framing === "call") {
+      camera.position.set(0, 0.58, 2.15);
+      target.set(0, 0.5, 0);
     } else {
       camera.position.set(0, 0.6, 3.05);
       target.set(0, 0.48, 0);
@@ -216,7 +225,29 @@ export default function MascotCanvas({
         }
       }
 
+      const talk = talkRef?.current ?? "off";
+      const lvl = levelRef?.current ?? 0;
+      let zLean = 0;
+      if (!reducedMotion) {
+        if (talk === "speaking") {
+          y += lvl * 0.03;
+          sy *= 1 + lvl * 0.025;
+          rotY += Math.sin(t * 2.1) * 0.1 * (0.4 + lvl * 3);
+          rotZ += Math.sin(t * 3.3) * 0.04 * (0.3 + lvl * 2);
+          rotX += Math.sin(t * 5.2) * 0.03 * lvl * 2;
+          zLean = lvl * 0.1;
+        } else if (talk === "listening") {
+          rotZ += 0.06;
+          rotX += Math.sin(t * 2.4) * 0.02 + lvl * 0.06;
+        } else if (talk === "thinking") {
+          rotZ -= 0.07;
+          rotY += Math.sin(t * 0.9) * 0.1;
+          rotX -= 0.03;
+        }
+      }
+
       rig.position.y = y;
+      rig.position.z = zLean;
       rig.rotation.set(rotX, rotY, rotZ);
       rig.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
       if (shadow) {
@@ -279,7 +310,7 @@ export default function MascotCanvas({
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [framing, followPointer, maxFps]);
+  }, [framing, followPointer, maxFps, levelRef, talkRef]);
 
   return (
     <div

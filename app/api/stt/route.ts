@@ -10,6 +10,8 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const file = formData.get("audio") as File | null;
+    // "auto" lets Whisper detect the language (Indonesian/English mixed use).
+    const lang = String(formData.get("language") ?? "en");
 
     if (!file) {
       return NextResponse.json({ error: "File audio wajib diupload." }, { status: 400 });
@@ -24,7 +26,7 @@ export async function POST(req: NextRequest) {
           file,
           model: GROQ_STT_MODEL,
           response_format: "verbose_json",
-          language: "en",
+          ...(lang !== "auto" ? { language: lang } : {}),
         })
       )
     );

@@ -13,7 +13,9 @@ import {
   sessionsToday,
   scoreOf,
 } from "@/lib/gamification";
-import { Flame, Target, ArrowRight, Lock, Trophy } from "lucide-react";
+import { Flame, Target, ArrowRight, Lock, Trophy, Phone } from "lucide-react";
+import { emitOpenCall } from "@/lib/mascotEvents";
+import { BRAND } from "@/lib/brand";
 import LogoutButton from "@/components/LogoutButton";
 
 const exams: ExamType[] = ["toefl", "ielts", "toeic"];
@@ -88,6 +90,21 @@ export default function DashboardHomePage() {
       </div>
 
       <div className="container-page px-5 pt-6">
+        <button
+          onClick={emitOpenCall}
+          className="card lift w-full p-4 mb-6 flex items-center gap-4 text-left anim-fade-up"
+        >
+          <span className="w-12 h-12 rounded-2xl bg-pine-tint text-pine flex items-center justify-center shrink-0">
+            <Phone size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-ink">Ngobrol dengan {BRAND.mascotName}</span>
+            <span className="block text-xs text-ink-soft mt-0.5">
+              Videocall singkat: latihan speaking santai, tanya tips, atau sekadar semangatin.
+            </span>
+          </span>
+          <ArrowRight size={18} className="text-ink-faint shrink-0" />
+        </button>
         {isNewUser ? (
           <div
             className="card p-6 text-center mb-6 anim-fade-up relative overflow-hidden"

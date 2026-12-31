@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { X, Phone } from "lucide-react";
+import VideoCall from "./VideoCall";
 import Mascot3D, { type MascotMood } from "./Mascot3D";
 import MotivationModal from "./MotivationModal";
 import { preloadMascot } from "./loadMascot";
@@ -96,6 +97,7 @@ export default function MascotLayer() {
   const [mood, setMood] = useState<MascotMood>("idle");
   const [pulse, setPulse] = useState(0);
   const [dockHidden, setDockHidden] = useDockHidden();
+  const [callOpen, setCallOpen] = useState(false);
   const lastTip = useRef<string | undefined>(undefined);
   const timers = useRef<number[]>([]);
 
@@ -202,6 +204,18 @@ export default function MascotLayer() {
     return () => window.removeEventListener(MASCOT_EVENTS.sessionComplete, onDone);
   }, [refresh, later, openModal, say]);
 
+  // Open the call from anywhere in the app (dashboard card, dock button).
+  useEffect(() => {
+    const onOpen = () => {
+      setBubble(null);
+      setModal(null);
+      setCallOpen(true);
+      void refresh();
+    };
+    window.addEventListener(MASCOT_EVENTS.openCall, onOpen);
+    return () => window.removeEventListener(MASCOT_EVENTS.openCall, onOpen);
+  }, [refresh]);
+
   // Desktop exit intent: pointer leaves through the top of the window.
   useEffect(() => {
     if (hiddenRoute) return;
@@ -297,7 +311,9 @@ export default function MascotLayer() {
 
   return (
     <>
-      {modal && (
+      {callOpen && <VideoCall context={ctx} onClose={() => setCallOpen(false)} />}
+
+      {modal && !callOpen && (
         <MotivationModal
           nudge={modal}
           streak={ctx?.streak ?? 0}
@@ -309,7 +325,7 @@ export default function MascotLayer() {
         />
       )}
 
-      {!modal && dockHidden && (
+      {!modal && !callOpen && dockHidden && (
         <button
           onClick={showDock}
           className="fixed right-0 z-40 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] sm:bottom-8 rounded-l-full bg-surface border border-r-0 border-rule shadow-[var(--shadow-md)] pl-2.5 pr-2 py-1.5 text-[11px] font-semibold text-ink-soft hover:text-ink flex items-center gap-1.5"
@@ -318,7 +334,7 @@ export default function MascotLayer() {
         </button>
       )}
 
-      {!modal && !dockHidden && (
+      {!modal && !callOpen && !dockHidden && (
         <div className="fixed right-3 sm:right-6 z-40 bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] sm:bottom-6 flex items-end gap-2 pointer-events-none">
           {bubble && (
             <div className="mascot-bubble pointer-events-auto max-w-[min(250px,calc(100vw-130px))] p-3.5 pr-8 mb-6">
@@ -350,14 +366,24 @@ export default function MascotLayer() {
               </button>
             </div>
           )}
-          <button
-            onClick={onMascotTap}
-            aria-label={`${BRAND.mascotName}, ketuk untuk tips belajar`}
-            className="pointer-events-auto relative shrink-0 w-[78px] h-[78px] sm:w-[96px] sm:h-[96px] rounded-full overflow-hidden border-2 border-surface shadow-[var(--shadow-lg)] transition-transform hover:scale-105 active:scale-95"
-            style={{ background: "radial-gradient(circle at 50% 70%, #fbd7bb 0%, #f6b98f 55%, #ee9a7f 100%)" }}
-          >
-            <Mascot3D className="absolute inset-0" framing="bust" mood={mood} pulse={pulse} maxFps={30} />
-          </button>
+          <div className="relative shrink-0">
+            <button
+              onClick={onMascotTap}
+              aria-label={`${BRAND.mascotName}, ketuk untuk tips belajar`}
+              className="pointer-events-auto relative block w-[78px] h-[78px] sm:w-[96px] sm:h-[96px] rounded-full overflow-hidden border-2 border-surface shadow-[var(--shadow-lg)] transition-transform hover:scale-105 active:scale-95"
+              style={{ background: "radial-gradient(circle at 50% 70%, #fbd7bb 0%, #f6b98f 55%, #ee9a7f 100%)" }}
+            >
+              <Mascot3D className="absolute inset-0" framing="bust" mood={mood} pulse={pulse} maxFps={30} />
+            </button>
+            <button
+              onClick={() => window.dispatchEvent(new CustomEvent(MASCOT_EVENTS.openCall))}
+              aria-label={`Telepon ${BRAND.mascotName}`}
+              title={`Telepon ${BRAND.mascotName}`}
+              className="pointer-events-auto absolute -top-1 -left-1 w-9 h-9 rounded-full bg-pine text-white border-2 border-surface shadow-[var(--shadow-md)] flex items-center justify-center transition-transform hover:scale-110 active:scale-95 anim-glow"
+            >
+              <Phone size={16} />
+            </button>
+          </div>
         </div>
       )}
     </>
